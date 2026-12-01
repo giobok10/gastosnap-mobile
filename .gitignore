@@ -1,0 +1,47 @@
+
+# .NET
+**/bin/
+**/obj/
+**/*.user
+**/*.suo
+**/appsettings.Development.json
+
+# Node.js / Angular / Ionic
+**/node_modules/
+**/.angular/
+**/dist/
+**/www/
+**/.cache/
+**/coverage/
+**/*.log
+
+# SQLite
+**/*.db
+**/*.db-shm
+**/*.db-wal
+
+# Uploaded files (runtime)
+**/uploads/
+
+# Android / Capacitor
+**/.gradle/
+**/build/
+**/captures/
+**/local.properties
+**/*.jks
+**/*.keystore
+**/key.properties
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
