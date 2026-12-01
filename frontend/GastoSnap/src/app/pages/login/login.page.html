@@ -1,0 +1,84 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>GastoSnap — Iniciar sesión</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <form #loginForm="ngForm" (ngSubmit)="onSubmit(loginForm)" novalidate>
+    <ion-item>
+      <ion-input
+        label="Correo electrónico"
+        labelPlacement="stacked"
+        type="email"
+        name="email"
+        [(ngModel)]="email"
+        #emailCtrl="ngModel"
+        required
+        email
+        placeholder="correo@ejemplo.com"
+      ></ion-input>
+    </ion-item>
+    @if (emailCtrl.invalid && (emailCtrl.touched || loginForm.submitted)) {
+    <ion-text color="danger">
+      @if (emailCtrl.errors?.['required']) {
+      <small>El correo es obligatorio.</small>
+      } @else if (emailCtrl.errors?.['email']) {
+      <small>Ingrese un correo electrónico válido.</small>
+      }
+    </ion-text>
+    }
+
+    <ion-item class="ion-margin-top">
+      <ion-input
+        label="Contraseña"
+        labelPlacement="stacked"
+        type="password"
+        name="password"
+        [(ngModel)]="password"
+        #passwordCtrl="ngModel"
+        required
+        minlength="6"
+        placeholder="Mínimo 6 caracteres"
+      ></ion-input>
+    </ion-item>
+    @if (passwordCtrl.invalid && (passwordCtrl.touched || loginForm.submitted)) {
+    <ion-text color="danger">
+      @if (passwordCtrl.errors?.['required']) {
+      <small>La contraseña es obligatoria.</small>
+      } @else if (passwordCtrl.errors?.['minlength']) {
+      <small>La contraseña debe tener al menos 6 caracteres.</small>
+      }
+    </ion-text>
+    }
+
+    <ion-item class="ion-margin-top">
+      <ion-input
+        label="Últimos 4 dígitos de carné (opcional)"
+        labelPlacement="stacked"
+        type="text"
+        maxlength="4"
+        name="carneUltimos4"
+        [(ngModel)]="carneUltimos4"
+        placeholder="Ej. 1234"
+      ></ion-input>
+    </ion-item>
+
+    <ion-button class="ion-margin-top" expand="block" type="submit" [disabled]="loginForm.invalid || isLoading">
+      Iniciar sesión
+    </ion-button>
+
+    <ion-button class="ion-margin-top" expand="block" fill="clear" routerLink="/register">
+      ¿No tienes cuenta? Regístrate
+    </ion-button>
+  </form>
+
+  <ion-loading [isOpen]="isLoading" message="Iniciando sesión..."></ion-loading>
+  <ion-toast
+    [isOpen]="toastOpen"
+    [message]="toastMessage"
+    [color]="toastColor"
+    [duration]="2500"
+    (didDismiss)="toastOpen = false"
+  ></ion-toast>
+</ion-content>

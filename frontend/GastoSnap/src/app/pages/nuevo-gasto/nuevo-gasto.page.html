@@ -1,0 +1,143 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/gastos"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Nuevo gasto</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <form [formGroup]="form" (ngSubmit)="guardar()">
+    <ion-item>
+      <ion-input
+        label="Descripción"
+        labelPlacement="stacked"
+        type="text"
+        formControlName="descripcion"
+        placeholder="Ej. Almuerzo o taxi"
+      ></ion-input>
+    </ion-item>
+    @if (form.get('descripcion')?.touched && form.get('descripcion')?.invalid) {
+    <ion-text color="danger">
+      @if (form.get('descripcion')?.errors?.['required']) {
+      <small>La descripción es obligatoria.</small>
+      } @else if (form.get('descripcion')?.errors?.['minlength']) {
+      <small>Mínimo 3 caracteres.</small>
+      } @else if (form.get('descripcion')?.errors?.['maxlength']) {
+      <small>Máximo 50 caracteres.</small>
+      }
+    </ion-text>
+    }
+
+    <ion-item class="ion-margin-top">
+      <ion-input
+        label="Monto (Q)"
+        labelPlacement="stacked"
+        type="number"
+        step="0.01"
+        formControlName="monto"
+        placeholder="0.00"
+      ></ion-input>
+    </ion-item>
+    @if (form.get('monto')?.touched && form.get('monto')?.invalid) {
+    <ion-text color="danger">
+      @if (form.get('monto')?.errors?.['required'] || form.get('monto')?.errors?.['min'] ||
+      form.get('monto')?.errors?.['montoInvalido']) {
+      <small>Ingrese un monto mayor que 0.</small>
+      } @else if (form.get('monto')?.errors?.['maxDecimales']) {
+      <small>Máximo 2 decimales permitidos.</small>
+      }
+    </ion-text>
+    }
+
+    <ion-item class="ion-margin-top">
+      <ion-select
+        label="Categoría"
+        labelPlacement="stacked"
+        formControlName="categoria"
+        placeholder="Seleccione una categoría"
+      >
+        @for (cat of categorias; track cat) {
+        <ion-select-option [value]="cat">{{ cat }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+    @if (form.get('categoria')?.touched && form.get('categoria')?.invalid) {
+    <ion-text color="danger">
+      <small>La categoría es obligatoria.</small>
+    </ion-text>
+    }
+
+    <ion-item class="ion-margin-top">
+      <ion-datetime presentation="date" formControlName="fecha" [max]="maxFechaIso"></ion-datetime>
+    </ion-item>
+    @if (form.get('fecha')?.touched && form.get('fecha')?.invalid) {
+    <ion-text color="danger">
+      @if (form.get('fecha')?.errors?.['required']) {
+      <small>La fecha es obligatoria.</small>
+      } @else if (form.get('fecha')?.errors?.['fechaFutura']) {
+      <small>La fecha no puede ser futura.</small>
+      } @else {
+      <small>Fecha no válida.</small>
+      }
+    </ion-text>
+    }
+
+    <ion-item class="ion-margin-top">
+      <ion-textarea
+        label="Nota"
+        labelPlacement="stacked"
+        rows="3"
+        formControlName="nota"
+        placeholder="Detalle adicional"
+      ></ion-textarea>
+    </ion-item>
+    @if (form.get('nota')?.touched && form.get('nota')?.invalid) {
+    <ion-text color="danger">
+      @if (form.get('nota')?.errors?.['required']) {
+      <small>La nota es obligatoria para la categoría Otros.</small>
+      } @else if (form.get('nota')?.errors?.['maxlength']) {
+      <small>Máximo 150 caracteres.</small>
+      }
+    </ion-text>
+    }
+
+    <div class="ion-margin-top">
+      <ion-button expand="block" type="button" fill="outline" (click)="tomarFoto()">
+        {{ previewUrl ? 'Volver a tomar fotografía' : 'Capturar fotografía de recibo' }}
+      </ion-button>
+
+      @if (esMontoMayorIgual100) {
+      <ion-text color="warning">
+        <small>Fotografía obligatoria para montos desde Q100.00.</small>
+      </ion-text>
+      } @if (permisoCamaraDenegado) {
+      <ion-text color="danger">
+        <small>Permiso de cámara denegado por el usuario.</small>
+      </ion-text>
+      } @if (previewUrl) {
+      <div class="ion-margin-top">
+        <img
+          [src]="previewUrl"
+          alt="Vista previa del recibo"
+          style="max-height: 200px; border-radius: 8px; object-fit: cover"
+        />
+      </div>
+      }
+    </div>
+
+    <ion-button class="ion-margin-top" expand="block" type="submit" [disabled]="!formularioValido || isLoading">
+      Guardar gasto
+    </ion-button>
+  </form>
+
+  <ion-loading [isOpen]="isLoading" message="Guardando gasto..."></ion-loading>
+  <ion-toast
+    [isOpen]="toastOpen"
+    [message]="toastMessage"
+    [color]="toastColor"
+    [duration]="2500"
+    (didDismiss)="toastOpen = false"
+  ></ion-toast>
+</ion-content>

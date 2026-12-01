@@ -1,0 +1,86 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>{{ headerTitle }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cerrarSesion()">Salir</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Total acumulado</ion-card-subtitle>
+      <ion-card-title>Q {{ totalAcumulado | number:'1.2-2' }}</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-select
+        label="Filtrar por categoría"
+        labelPlacement="stacked"
+        [(ngModel)]="categoriaSeleccionada"
+        (ionChange)="onFiltroChange()"
+      >
+        @for (cat of categorias; track cat) {
+        <ion-select-option [value]="cat">{{ cat }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-card-content>
+  </ion-card>
+
+  @if (!isLoading && gastos.length === 0) {
+  <ion-card>
+    <ion-card-content> No hay gastos registrados para mostrar. </ion-card-content>
+  </ion-card>
+  } @for (gasto of gastos; track gasto.id) {
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>{{ gasto.fecha | date:'dd/MM/yyyy' }}</ion-card-subtitle>
+      <ion-card-title>{{ gasto.descripcion }} — Q {{ gasto.monto | number:'1.2-2' }}</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-chip color="primary">
+        <ion-label>{{ gasto.categoria }}</ion-label>
+      </ion-chip>
+
+      @if (gasto.nota) {
+      <p class="ion-margin-top">{{ gasto.nota }}</p>
+      } @if (gasto.fotoUrl) {
+      <div class="ion-margin-top">
+        <img [src]="gasto.fotoUrl" alt="Recibo" style="max-height: 140px; border-radius: 8px; object-fit: cover" />
+      </div>
+      }
+
+      <div class="ion-margin-top">
+        <ion-button size="small" fill="outline" color="danger" (click)="confirmarEliminar(gasto)">
+          Eliminar
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+  }
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/nuevo-gasto">+</ion-fab-button>
+  </ion-fab>
+
+  <ion-loading [isOpen]="isLoading" message="Cargando..."></ion-loading>
+
+  <ion-alert
+    [isOpen]="alertOpen"
+    header="Confirmar eliminación"
+    message="¿Desea eliminar este gasto?"
+    [buttons]="[
+      { text: 'Cancelar', role: 'cancel' },
+      { text: 'Eliminar', role: 'confirm' }
+    ]"
+    (didDismiss)="onAlertDismiss($event)"
+  ></ion-alert>
+
+  <ion-toast
+    [isOpen]="toastOpen"
+    [message]="toastMessage"
+    [color]="toastColor"
+    [duration]="2500"
+    (didDismiss)="toastOpen = false"
+  ></ion-toast>
+</ion-content>
