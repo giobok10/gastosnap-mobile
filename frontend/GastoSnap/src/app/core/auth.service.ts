@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Preferences } from '@capacitor/preferences';
-import { firstValueFrom, tap } from 'rxjs';
+import { concatMap, firstValueFrom, tap } from 'rxjs';
 import { API_CONFIG } from './api.config';
 
 export interface SessionUser {
@@ -53,8 +53,9 @@ export class AuthService {
         password: payload.password,
       })
       .pipe(
-        tap(async (res) => {
+        concatMap(async (res) => {
           await this.saveSession(res, payload.carneUltimos4);
+          return res;
         }),
       );
   }

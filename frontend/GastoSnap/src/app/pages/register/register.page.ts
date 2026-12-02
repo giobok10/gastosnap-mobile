@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -15,6 +15,7 @@ import {
   IonToast,
 } from '@ionic/angular';
 import { AuthService } from '../../core/auth.service';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-register',
@@ -40,6 +41,7 @@ import { AuthService } from '../../core/auth.service';
 export class RegisterPage {
   private auth = inject(AuthService);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   nombre = '';
   email = '';
@@ -69,14 +71,18 @@ export class RegisterPage {
         password: this.password,
         carneUltimos4: this.carneUltimos4.trim(),
       })
+      .pipe(
+        finalize(() => {
+          this.isLoading = false;
+          this.cdr.detectChanges();
+        }),
+      )
       .subscribe({
         next: async () => {
-          this.isLoading = false;
           this.showToast('Registro exitoso.', 'success');
           await this.router.navigateByUrl('/gastos', { replaceUrl: true });
         },
         error: (err) => {
-          this.isLoading = false;
           const msg = err?.error?.message || 'No se pudo completar el registro.';
           this.showToast(msg, 'danger');
         },
