@@ -152,6 +152,7 @@ export class NuevoGastoPage implements OnInit {
         this.fotoBlob = this.base64ToBlob(photo.base64String, mime);
         this.previewUrl = `data:${mime};base64,${photo.base64String}`;
       }
+      this.cdr.detectChanges();
     } catch (err: any) {
       const msg = String(err?.message || '').toLowerCase();
       if (msg.includes('denied') || msg.includes('permission')) {
