@@ -19,6 +19,7 @@
         placeholder="correo@ejemplo.com"
       ></ion-input>
     </ion-item>
+
     @if (emailCtrl.invalid && (emailCtrl.touched || loginForm.submitted)) {
     <ion-text color="danger">
       @if (emailCtrl.errors?.['required']) {
@@ -42,6 +43,7 @@
         placeholder="Mínimo 6 caracteres"
       ></ion-input>
     </ion-item>
+
     @if (passwordCtrl.invalid && (passwordCtrl.touched || loginForm.submitted)) {
     <ion-text color="danger">
       @if (passwordCtrl.errors?.['required']) {
@@ -65,7 +67,7 @@
     </ion-item>
 
     <ion-button class="ion-margin-top" expand="block" type="submit" [disabled]="loginForm.invalid || isLoading">
-      Iniciar sesión
+      {{ isLoading ? 'Iniciando sesión...' : 'Iniciar sesión' }}
     </ion-button>
 
     <ion-button class="ion-margin-top" expand="block" fill="clear" routerLink="/register">
@@ -73,7 +75,6 @@
     </ion-button>
   </form>
 
-  <ion-loading [isOpen]="isLoading" message="Iniciando sesión..."></ion-loading>
   <ion-toast
     [isOpen]="toastOpen"
     [message]="toastMessage"

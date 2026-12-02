@@ -27,11 +27,16 @@
     </ion-card-content>
   </ion-card>
 
-  @if (!isLoading && gastos.length === 0) {
+  @if (isLoading) {
+  <div class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando gastos...</p>
+  </div>
+  } @if (!isLoading && gastos.length === 0) {
   <ion-card>
     <ion-card-content> No hay gastos registrados para mostrar. </ion-card-content>
   </ion-card>
-  } @for (gasto of gastos; track gasto.id) {
+  } @if (!isLoading) { @for (gasto of gastos; track gasto.id) {
   <ion-card>
     <ion-card-header>
       <ion-card-subtitle>{{ gasto.fecha | date:'dd/MM/yyyy' }}</ion-card-subtitle>
@@ -57,13 +62,11 @@
       </div>
     </ion-card-content>
   </ion-card>
-  }
+  } }
 
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">
     <ion-fab-button routerLink="/nuevo-gasto">+</ion-fab-button>
   </ion-fab>
-
-  <ion-loading [isOpen]="isLoading" message="Cargando..."></ion-loading>
 
   <ion-alert
     [isOpen]="alertOpen"

@@ -11,7 +11,6 @@ import {
   IonInput,
   IonButton,
   IonText,
-  IonLoading,
   IonToast,
 } from '@ionic/angular';
 import { AuthService } from '../../core/auth.service';
@@ -33,7 +32,6 @@ import { AuthService } from '../../core/auth.service';
     IonInput,
     IonButton,
     IonText,
-    IonLoading,
     IonToast,
   ],
 })
@@ -56,6 +54,7 @@ export class LoginPage {
     }
 
     this.isLoading = true;
+
     this.auth
       .login({
         email: this.email.trim(),
@@ -65,12 +64,18 @@ export class LoginPage {
       .subscribe({
         next: async () => {
           this.isLoading = false;
-          this.showToast('Sesión iniciada correctamente.', 'success');
-          await this.router.navigateByUrl('/gastos', { replaceUrl: true });
+
+          await new Promise((resolve) => setTimeout(resolve, 100));
+
+          await this.router.navigateByUrl('/gastos', {
+            replaceUrl: true,
+          });
         },
         error: (err) => {
           this.isLoading = false;
+
           const msg = err?.error?.message || 'Correo o contraseña incorrectos.';
+
           this.showToast(msg, 'danger');
         },
       });

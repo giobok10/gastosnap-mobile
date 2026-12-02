@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -71,6 +71,7 @@ export class NuevoGastoPage implements OnInit {
   private fb = inject(FormBuilder);
   private gastosService = inject(GastosService);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   categorias = ['Alimentación', 'Transporte', 'Servicios', 'Entretenimiento', 'Otros'];
   maxFechaIso = new Date().toISOString();
@@ -186,12 +187,17 @@ export class NuevoGastoPage implements OnInit {
       .subscribe({
         next: async () => {
           this.isLoading = false;
-          this.showToast('Gasto guardado correctamente.', 'success');
+          this.cdr.detectChanges();
+          await new Promise((resolve) => setTimeout(resolve, 100));
+          if (document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+          }
           await this.router.navigateByUrl('/gastos', { replaceUrl: true });
         },
         error: (err) => {
           this.isLoading = false;
           this.showToast(err?.error?.message || 'Error al guardar el gasto.', 'danger');
+          this.cdr.detectChanges();
         },
       });
   }

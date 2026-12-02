@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -20,7 +20,7 @@ import {
   IonLabel,
   IonFab,
   IonFabButton,
-  IonLoading,
+  IonSpinner,
   IonToast,
   IonAlert,
 } from '@ionic/angular';
@@ -53,15 +53,16 @@ import { GastoItem, GastosService } from '../../core/gastos.service';
     IonLabel,
     IonFab,
     IonFabButton,
-    IonLoading,
+    IonSpinner,
     IonToast,
     IonAlert,
   ],
 })
-export class GastosPage implements OnInit {
+export class GastosPage {
   private gastosService = inject(GastosService);
   private auth = inject(AuthService);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   categorias = ['Todas', 'Alimentación', 'Transporte', 'Servicios', 'Entretenimiento', 'Otros'];
   categoriaSeleccionada = 'Todas';
@@ -83,24 +84,25 @@ export class GastosPage implements OnInit {
     return `${nombre}${carne}`;
   }
 
-  ngOnInit(): void {
-    this.cargarGastos();
-  }
-
   ionViewWillEnter(): void {
     this.cargarGastos();
   }
 
   cargarGastos(): void {
     this.isLoading = true;
+
     this.gastosService.listar(this.categoriaSeleccionada).subscribe({
       next: (res) => {
         this.gastos = res.gastos ?? [];
         this.totalAcumulado = res.totalAcumulado ?? 0;
         this.isLoading = false;
+
+        this.cdr.detectChanges();
       },
       error: (err) => {
         this.isLoading = false;
+        this.cdr.detectChanges();
+
         this.showToast(err?.error?.message || 'Error al cargar los gastos.', 'danger');
       },
     });
